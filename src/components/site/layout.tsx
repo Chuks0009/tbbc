@@ -41,8 +41,8 @@ function Nav() {
   const { openJoin } = useJoin();
   const [open, setOpen] = useState(false);
   return (
-    <header className="fixed inset-x-0 top-3 z-40 px-3 sm:top-5 sm:px-6">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-full border border-border/70 bg-card/85 pr-2.5 pl-5 shadow-soft backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-40 px-0 sm:px-5 sm:pt-4">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 border-b border-border/70 bg-card/95 px-5 shadow-sm backdrop-blur-xl sm:rounded-2xl sm:border sm:px-6">
         <Wordmark />
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
@@ -50,7 +50,7 @@ function Nav() {
               key={l.to}
               to={l.to}
               activeOptions={{ exact: true }}
-              className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:bg-secondary data-[status=active]:text-foreground"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:bg-secondary data-[status=active]:text-foreground"
             >
               {l.label}
             </Link>

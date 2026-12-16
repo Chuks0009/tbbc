@@ -1,10 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, Download, ExternalLink, LogOut, MessageSquareQuote, PlayCircle, Users } from "lucide-react";
+import { BookOpen, CalendarDays, Download, ExternalLink, LayoutDashboard, LogOut, Mail, MessageSquareQuote, PlayCircle, Settings, Users } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import logo from "@/assets/tbbc-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -394,38 +393,96 @@ const tabs = [
 ];
 
 export function AdminDashboard({ email }: { email: string }) {
+  const groups = [
+    { label: "Overview", items: [{ id: "overview", label: "Dashboard", icon: LayoutDashboard }] },
+    {
+      label: "Content",
+      items: [
+        { id: "books", label: "Reading list", icon: BookOpen },
+        { id: "events", label: "Events", icon: CalendarDays },
+        { id: "media_items", label: "Media", icon: PlayCircle },
+        { id: "testimonials", label: "Testimonials", icon: MessageSquareQuote },
+        { id: "faqs", label: "FAQs", icon: MessageSquareQuote },
+      ],
+    },
+    {
+      label: "Community",
+      items: [
+        { id: "members", label: "Membership applications", icon: Users },
+        { id: "inbox", label: "Messages", icon: Mail },
+      ],
+    },
+    { label: "System", items: [{ id: "content", label: "Website settings", icon: Settings }] },
+  ];
+
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-4">
-            <img src={logo.url} alt="The Becoming Book Club" width={294} height={105} className="h-12 w-auto" />
-            <span className="eyebrow hidden text-gold sm:inline">Dashboard</span>
+    <div className="min-h-screen bg-background text-foreground">
+      <Tabs defaultValue="overview" className="min-h-screen">
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-800 bg-[#111827] text-slate-300 lg:flex">
+          <div className="flex h-20 items-center gap-3 border-b border-white/10 px-6">
+            <div className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground font-display text-xl font-bold">T</div>
+            <div>
+              <p className="font-semibold tracking-tight text-white">TBBC</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Admin portal</p>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="hidden text-sm text-muted-foreground md:inline">{email}</span>
-            <Button asChild variant="soft" size="sm" className="h-9 px-4">
-              <Link to="/">
-                <ExternalLink /> View website
-              </Link>
-            </Button>
-            <Button variant="ink" size="sm" className="h-9 px-4" onClick={() => supabase.auth.signOut()}>
-              <LogOut /> Sign out
-            </Button>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-7xl px-6 py-10">
-        <h1 className="text-4xl font-medium">Manage your website</h1>
-        <Tabs defaultValue="overview" className="mt-8">
-          <TabsList className="h-auto flex-wrap justify-start gap-1 bg-secondary p-1.5">
-            {tabs.map((t) => (
-              <TabsTrigger key={t.id} value={t.id} className="px-4 py-2">
-                {t.label}
-              </TabsTrigger>
+          <TabsList className="flex h-auto flex-1 flex-col items-stretch justify-start gap-6 bg-transparent p-5">
+            {groups.map((group) => (
+              <div key={group.label} className="space-y-1">
+                <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">{group.label}</p>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <TabsTrigger key={item.id} value={item.id} className="flex w-full items-center justify-start gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white data-[state=active]:bg-primary data-[state=active]:text-white">
+                      <Icon className="size-4" />
+                      {item.label}
+                    </TabsTrigger>
+                  );
+                })}
+              </div>
             ))}
           </TabsList>
-          <div className="mt-8">
+          <div className="border-t border-white/10 p-5">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="grid size-9 place-items-center rounded-full bg-primary/20 text-xs font-bold text-primary-foreground">{email.slice(0, 2).toUpperCase()}</div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-white">Administrator</p>
+                <p className="truncate text-xs text-slate-500">{email}</p>
+              </div>
+            </div>
+            <Button variant="ghost" size="sm" className="w-full justify-start gap-2 text-slate-400 hover:bg-white/5 hover:text-white" onClick={() => supabase.auth.signOut()}>
+              <LogOut className="size-4" /> Sign out
+            </Button>
+          </div>
+        </aside>
+        <div className="lg:pl-64">
+          <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-border/70 bg-card/90 px-5 backdrop-blur-xl sm:px-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">The Becoming Book Club</p>
+              <h1 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">Manage your website</h1>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button asChild variant="soft" size="sm" className="hidden h-9 px-4 sm:flex">
+                <Link to="/"><ExternalLink /> View website</Link>
+              </Button>
+              <Button variant="ghost" size="icon" className="size-9 rounded-full" aria-label="Notifications"><Mail className="size-4" /></Button>
+              <div className="grid size-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{email.slice(0, 2).toUpperCase()}</div>
+            </div>
+          </header>
+          <main className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10">
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-sm text-muted-foreground">Welcome back, administrator.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Here’s what’s happening across your reading community.</p>
+              </div>
+              <Button asChild variant="brand" className="hidden sm:flex"><Link to="/reading-journey">View reading journey <ExternalLink /></Link></Button>
+            </div>
+            <div className="mb-8 overflow-x-auto lg:hidden">
+              <TabsList className="inline-flex h-auto min-w-max gap-1 rounded-xl bg-card p-1 shadow-sm">
+                {tabs.map((t) => <TabsTrigger key={t.id} value={t.id} className="px-3 py-2 text-xs">{t.label}</TabsTrigger>)}
+              </TabsList>
+            </div>
+          <div>
             <TabsContent value="overview">
               <Overview />
             </TabsContent>
@@ -444,8 +501,9 @@ export function AdminDashboard({ email }: { email: string }) {
               <Inbox />
             </TabsContent>
           </div>
-        </Tabs>
-      </main>
+          </main>
+        </div>
+      </Tabs>
     </div>
   );
 }
